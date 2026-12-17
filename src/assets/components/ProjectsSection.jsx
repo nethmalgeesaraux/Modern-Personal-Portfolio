@@ -182,6 +182,11 @@ const FeaturedCard = ({ project, index, onOpen, className }) => (
               Case study in progress
             </span>
           )}
+          {project.concept && (
+            <span className="absolute bottom-4 left-4 rounded-full border border-line bg-page/70 px-3 py-1 text-[11px] font-medium text-muted backdrop-blur">
+              Concept preview
+            </span>
+          )}
         </button>
 
         <div className="p-6">

@@ -1,6 +1,7 @@
 import { MotionConfig } from "framer-motion";
 import { AboutSection } from "../components/AboutSection";
 import { BeyondCodeSection } from "../components/BeyondCodeSection";
+import { CertificationsSection } from "../components/CertificationsSection";
 import { ContactSection } from "../components/ContactSection";
 import { ExperienceSection } from "../components/ExperienceSection";
 import { Footer } from "../components/Footer";
@@ -21,6 +22,7 @@ export const Home = () => {
           <SkillsSection />
           <ProjectsSection />
           <BeyondCodeSection />
+          <CertificationsSection />
           <ContactSection />
         </main>
         <Footer />

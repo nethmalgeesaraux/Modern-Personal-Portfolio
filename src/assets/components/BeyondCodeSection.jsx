@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { certificates } from "../lib/data";
 import { beyondCategories } from "../lib/showcase";
 import { Reveal } from "./ui/motion";
 import { TiltCard } from "./ui/TiltCard";
@@ -183,29 +182,6 @@ export const BeyondCodeSection = () => (
         </div>
       </div>
 
-      {/* Certifications kept from the previous section */}
-      <Reveal className="mt-24">
-        <p className="mb-6 text-xs font-semibold uppercase tracking-[0.25em] text-muted">Certifications</p>
-        <div className="grid gap-4 md:grid-cols-3">
-          {certificates.map((cert) => (
-            <a
-              key={cert.id}
-              href={cert.fileUrl || cert.image}
-              target="_blank"
-              rel="noreferrer"
-              className="card group flex items-center gap-4 p-4 hover:-translate-y-1"
-            >
-              <div className="h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-page">
-                <img src={cert.image} alt="" loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-110" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">{cert.issuer}</p>
-                <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink">{cert.title}</p>
-              </div>
-            </a>
-          ))}
-        </div>
-      </Reveal>
     </div>
   </section>
 
