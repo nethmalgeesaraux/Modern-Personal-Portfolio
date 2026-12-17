@@ -1,201 +1,251 @@
-import {
-  Instagram,
-  Linkedin,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-  Twitch,
-  Twitter,
-} from "lucide-react";
-import { cn } from "../lib/utils";
-import { useToast } from "../hooks/use-toast";
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import { profile, socials } from "../lib/data";
+import { Reveal } from "./ui/motion";
+
+// Same Web3Forms access key the existing site already uses.
+const WEB3FORMS_KEY = "9ab1fee5-4ec9-44ca-8f5e-7452e497230e";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const initial = { name: "", email: "", subject: "", message: "" };
+
+const validate = (v) => {
+  const e = {};
+  if (v.name.trim().length < 2) e.name = "Please enter your name (at least 2 characters).";
+  if (!EMAIL_RE.test(v.email.trim())) e.email = "Please enter a valid email address.";
+  if (v.subject.trim().length < 3) e.subject = "Please add a short subject.";
+  if (v.message.trim().length < 10) e.message = "Message should be at least 10 characters.";
+  return e;
+};
+
+const Field = ({ label, error, children }) => (
+  <label className="block">
+    <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-muted">{label}</span>
+    {children}
+    <AnimatePresence>
+      {error && (
+        <motion.span
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          className="mt-1.5 block text-xs text-accent"
+        >
+          {error}
+        </motion.span>
+      )}
+    </AnimatePresence>
+  </label>
+);
+
+const inputClass = (err) =>
+  `w-full rounded-xl border bg-page px-4 py-3.5 text-sm text-ink placeholder:text-muted/60 outline-none transition-all duration-300 focus:border-accent focus:shadow-[0_0_0_4px_rgba(229,37,42,0.15)] ${
+    err ? "border-accent" : "border-line hover:border-muted/50"
+  }`;
 
 export const ContactSection = () => {
-  const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [values, setValues] = useState(initial);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState({ type: "idle", message: "" }); // idle | loading | success | error
+  const sending = status.type === "loading";
+
+  const update = (e) => {
+    const { name, value } = e.target;
+    setValues((v) => ({ ...v, [name]: value }));
+    if (errors[name]) setErrors((err) => ({ ...err, [name]: undefined }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    const found = validate(values);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      setStatus({ type: "error", message: "Please fix the highlighted fields and try again." });
+      return;
+    }
 
-    const formData = new FormData(e.target);
-    formData.append(
-      "access_key",
-      "9ab1fee5-4ec9-44ca-8f5e-7452e497230e"
-    );
-    formData.append("subject", "New Contact Message 🚀");
+    setStatus({ type: "loading", message: "" });
+    const formData = new FormData(e.currentTarget);
+    formData.append("access_key", WEB3FORMS_KEY);
+    formData.append("from_name", "Portfolio Contact");
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json();
-
+      const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: formData });
+      const data = await res.json();
       if (data.success) {
-        toast({
-          title: "Message sent!",
-          description: "Thank you for your message. I'll get back to you soon.",
-        });
-        e.target.reset();
+        setStatus({ type: "success", message: "Message sent! Thank you, I'll get back to you soon." });
+        setValues(initial);
       } else {
-        toast({
-          title: "Error",
-          description: data.message || "Something went wrong",
-          variant: "destructive",
-        });
+        setStatus({ type: "error", message: data.message || "Something went wrong. Please try again." });
       }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Error sending message",
-        variant: "destructive",
-      });
-      console.error(error);
-    } finally {
-      setIsSubmitting(false);
+    } catch {
+      setStatus({ type: "error", message: "Network error. Please try again or email me directly." });
     }
   };
 
+  const contactItems = [
+    { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+    { icon: Phone, label: "Phone", value: profile.phones.join("  /  "), href: `tel:${profile.phones[0].replace(/\s/g, "")}` },
+    { icon: MapPin, label: "Location", value: profile.location },
+  ];
+
   return (
-    <section id="contact" className="py-12 md:py-24 px-4 relative bg-secondary/20">
-      <div className="container mx-auto max-w-5xl">
-        <h2 className="text-2xl md:text-4xl font-bold mb-4 text-center">
-          Get In <span className="text-primary">Touch</span>
-        </h2>
-        <p className="text-center text-muted-foreground mb-8 md:mb-12 max-w-2xl mx-auto px-4">
-          Have a project in mind or want to collaborate? Feel free to reach out.
-          I'm always open to discussing new opportunities.
-        </p>
+    <section id="contact" className="relative">
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+      <div className="section-wrap">
+        <Reveal className="mx-auto mb-16 max-w-4xl text-center">
+          <span className="eyebrow justify-center">Contact</span>
+          <h2 className="mt-5 font-display text-4xl font-bold uppercase leading-[1.02] tracking-tight md:text-6xl text-balance">
+            Let's build something <span className="text-accent">great</span> together.
+          </h2>
+          <p className="mx-auto mt-6 max-w-2xl text-base text-muted md:text-lg">
+            Have a project in mind, an opportunity, or just want to say hello? Send a message and I'll reply as soon as I can.
+          </p>
+        </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-          {/* Contact Info */}
-          <div className="space-y-6 md:space-y-8">
-            <h3 className="text-xl md:text-2xl font-semibold mb-6 text-center lg:text-left">
-              Contact Information
-            </h3>
+        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+          {/* Info */}
+          <Reveal className="space-y-4">
+            {contactItems.map((item) => {
+              const Icon = item.icon;
+              const body = (
+                <>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent transition-all duration-300 group-hover:bg-accent group-hover:text-white">
+                    <Icon size={18} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-muted">{item.label}</span>
+                    <span className="mt-1 block break-words text-sm font-medium text-ink md:text-base">{item.value}</span>
+                  </span>
+                </>
+              );
+              return item.href ? (
+                <a key={item.label} href={item.href} className="card group flex items-center gap-4 p-5 hover:-translate-y-0.5">
+                  {body}
+                </a>
+              ) : (
+                <div key={item.label} className="card group flex items-center gap-4 p-5">
+                  {body}
+                </div>
+              );
+            })}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 md:gap-6">
-              {/* Email */}
-              <div className="flex items-start space-x-4 p-4 md:p-6 rounded-xl md:rounded-2xl bg-white/20 dark:bg-black/20 backdrop-blur-xl border border-white/20 shadow-lg hover:scale-[1.02] transition-transform duration-300">
-                <div className="p-2 md:p-3 rounded-full bg-primary/20">
-                  <Mail className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-1">Email</h4>
-                  <a
-                    href="mailto:nethmalgeesara098@gmail.com"
-                    className="text-muted-foreground hover:text-primary transition-colors text-sm break-all"
-                  >
-                    nethmalgeesara098@gmail.com
-                  </a>
-                </div>
-              </div>
-
-              {/* Phone */}
-              <div className="flex items-start space-x-4 p-4 md:p-6 rounded-xl md:rounded-2xl bg-white/20 dark:bg-black/20 backdrop-blur-xl border border-white/20 shadow-lg hover:scale-[1.02] transition-transform duration-300">
-                <div className="p-2 md:p-3 rounded-full bg-primary/20">
-                  <Phone className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-1">Phone</h4>
-                  <p className="text-muted-foreground text-sm">
-                    +94 76 8692919 <br />
-                    +94 70 4201344
-                  </p>
-                </div>
-              </div>
-
-              {/* Location */}
-              <div className="flex items-start space-x-4 p-4 md:p-6 rounded-xl md:rounded-2xl bg-white/20 dark:bg-black/20 backdrop-blur-xl border border-white/20 shadow-lg hover:scale-[1.02] transition-transform duration-300">
-                <div className="p-2 md:p-3 rounded-full bg-primary/20">
-                  <MapPin className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-1">Location</h4>
-                  <p className="text-muted-foreground text-sm">
-                    Sri Lanka, Anuradhapura, Kahatagasdigiliya
-                  </p>
-                </div>
+            <div className="card p-5">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted">Connect with me</p>
+              <div className="flex flex-wrap gap-3">
+                <a href={socials.github.url} target="_blank" rel="noreferrer" aria-label="GitHub" className="icon-btn">
+                  <FaGithub size={18} />
+                </a>
+                <a href={socials.linkedin.url} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="icon-btn">
+                  <FaLinkedinIn size={18} />
+                </a>
+                <span className="ml-2 self-center text-sm text-muted">
+                  @{socials.github.handle}
+                </span>
               </div>
             </div>
+          </Reveal>
 
-            {/* Social */}
-            <div className="pt-6">
-              <h4 className="font-medium mb-4">Connect With Me</h4>
-              <div className="flex gap-4">
-                <a href="https://www.linkedin.com/in/nethmal-geesara-473962351/" target="_blank">
-                  <Linkedin className="text-primary" />
-                </a>
-                <a href="https://www.instagram.com/nethmalg/" target="_blank">
-                  <Instagram className="text-primary" />
-                </a>
-                <Twitter className="text-primary" />
-                <Twitch className="text-primary" />
+          {/* Form */}
+          <Reveal delay={0.1}>
+            <form onSubmit={handleSubmit} noValidate className="card space-y-5 p-6 md:p-10">
+              {/* Honeypot for bots */}
+              <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} aria-hidden="true" />
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field label="Name" error={errors.name}>
+                  <input
+                    type="text"
+                    name="name"
+                    value={values.name}
+                    onChange={update}
+                    placeholder="Your name"
+                    autoComplete="name"
+                    className={inputClass(errors.name)}
+                  />
+                </Field>
+                <Field label="Email" error={errors.email}>
+                  <input
+                    type="email"
+                    name="email"
+                    value={values.email}
+                    onChange={update}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    className={inputClass(errors.email)}
+                  />
+                </Field>
               </div>
-            </div>
-          </div>
 
-          {/* Contact Form */}
-          <div className="bg-white/20 dark:bg-black/20 backdrop-blur-xl p-6 md:p-8 rounded-xl md:rounded-2xl shadow-lg">
-            <h3 className="text-xl md:text-2xl font-semibold mb-6">
-              Send a Message
-            </h3>
-
-            <form className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Your Name
-                </label>
+              <Field label="Subject" error={errors.subject}>
                 <input
                   type="text"
-                  name="name"
-                  required
-                  className="w-full px-4 py-3 rounded-lg border border-input bg-background focus:ring-2 focus:ring-primary"
+                  name="subject"
+                  value={values.subject}
+                  onChange={update}
+                  placeholder="What would you like to discuss?"
+                  className={inputClass(errors.subject)}
                 />
-              </div>
+              </Field>
 
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Your Email
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  className="w-full px-4 py-3 rounded-lg border border-input bg-background focus:ring-2 focus:ring-primary"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Your Message
-                </label>
+              <Field label="Message" error={errors.message}>
                 <textarea
                   name="message"
-                  rows={4}
-                  required
-                  className="w-full px-4 py-3 rounded-lg border border-input bg-background focus:ring-2 focus:ring-primary resize-none"
+                  rows={6}
+                  value={values.message}
+                  onChange={update}
+                  placeholder="Tell me about your project or idea..."
+                  className={`${inputClass(errors.message)} resize-none`}
                 />
-              </div>
+              </Field>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className={cn(
-                  "w-full flex items-center justify-center gap-2 bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition"
-                )}
-              >
-                {isSubmitting ? "Sending..." : "Send Message"}
-                <Send size={16} />
-              </button>
+              <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                <button type="submit" disabled={sending} className="btn-primary w-full sm:w-auto disabled:cursor-wait disabled:opacity-70">
+                  {sending ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" /> Sending...
+                    </>
+                  ) : (
+                    <>
+                      Send Message <Send size={16} />
+                    </>
+                  )}
+                </button>
+
+                <AnimatePresence mode="wait">
+                  {status.type === "success" && (
+                    <motion.p
+                      key="ok"
+                      role="status"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="flex items-center gap-2 text-sm text-ink"
+                    >
+                      <CheckCircle2 size={16} className="text-accent" /> {status.message}
+                    </motion.p>
+                  )}
+                  {status.type === "error" && (
+                    <motion.p
+                      key="err"
+                      role="alert"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="flex items-center gap-2 text-sm text-accent"
+                    >
+                      <AlertCircle size={16} /> {status.message}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
             </form>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
   );
 };
+
+export default ContactSection;

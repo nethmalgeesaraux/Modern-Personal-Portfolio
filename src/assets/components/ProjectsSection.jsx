@@ -1,167 +1,183 @@
-import { ArrowRight, ExternalLink, Github } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, ExternalLink, Github, X, Eye } from "lucide-react";
+import { projects, socials } from "../lib/data";
+import { Reveal, SectionHeading } from "./ui/motion";
 
-const projects = [
-  {
-    id: 1,
-    title: "Food Delivery Web",
-    description:
-      "A responsive food delivery web application with real-time order flow.",
-    image: "/projects/project1.png",
-    tags: ["React", "Node.js", "Vite", "MongoDB"],
-    demoUrl: "#",
-    githubUrl: "https://github.com/nethmalgeesaraux/Food-Delivery-App",
-  },
-  {
-    id: 2,
-    title: "DropZone File Upload",
-    description:
-      "A file upload web application with drag and drop functionality.",
-    image: "/projects/project8.png",
-    tags: ["React", "Node.js", "Vite", "MongoDB"],
-    demoUrl: "",
-    githubUrl:
-      "https://github.com/nethmalgeesaraux/File-Sharing-App-Full-Stack-Project-Frontend-",
-  },
-  {
-    id: 3,
-    title: "Movie-App",
-    description:
-      "A movie browsing app that fetches API data and displays trending films.",
-    image: "/projects/project3.png",
-    tags: ["HTML", "API", "Javascript", "CSS"],
-    demoUrl: "https://nethmalgeesaraux.github.io/Movie-app-2/",
-    githubUrl: "https://github.com/nethmalgeesaraux/Movie-app-2",
-  },
-  {
-    id: 4,
-    title: "Pets-Store",
-    description: "A modern simple neumorphic styled pets store design.",
-    image: "/projects/project9.png",
-    tags: ["React", "Tailwind CSS", "Vite"],
-    demoUrl: "",
-    githubUrl: "https://github.com/nethmalgeesaraux/Tail-Wag-My_pet_Site-",
-  },
-  {
-    id: 5,
-    title: "Flight-Booking-Landing-Page",
-    description:
-      "A modern simple neumorphic styled flight booking landing page design.",
-    image: "/projects/project5.png",
-    tags: ["HTML", "CSS", "JavaScript"],
-    demoUrl: "https://nethmalgeesaraux.github.io/Flight-Booking-Landing-Page/",
-    githubUrl:
-      "https://github.com/nethmalgeesaraux/Flight-Booking-Landing-Page",
-  },
-  {
-    id: 6,
-    title: "Video-Calling-Interview",
-    description:
-      "A live interview prep app that helps you prepare for interviews.",
-    image: "/projects/project7.png",
-    tags: ["Next.js", "Tailwind CSS", "Vite", "Clerk"],
-    demoUrl: "",
-    githubUrl: "https://github.com/nethmalgeesaraux/Video-Calling-Interview",
-  },
-];
+const ProjectModal = ({ project, onClose }) => {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
+    >
+      <motion.div
+        onClick={(e) => e.stopPropagation()}
+        initial={{ opacity: 0, y: 40, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 40, scale: 0.97 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="relative max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-line bg-page shadow-2xl"
+      >
+        <button
+          onClick={onClose}
+          aria-label="Close project details"
+          className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface/90 text-ink backdrop-blur transition-colors hover:border-accent hover:bg-accent hover:text-white"
+        >
+          <X size={18} />
+        </button>
+
+        <div className="aspect-video w-full overflow-hidden bg-surface">
+          <img src={project.image} alt={project.title} className="h-full w-full object-cover object-top" />
+        </div>
+
+        <div className="p-6 md:p-10">
+          <span className="eyebrow">Project Details</span>
+          <h3 id="project-modal-title" className="mt-4 font-display text-3xl font-bold md:text-4xl">
+            {project.title}
+          </h3>
+          <p className="mt-4 text-base leading-relaxed text-muted">{project.description}</p>
+
+          <div className="mt-6">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted">Tech Stack</p>
+            <div className="flex flex-wrap gap-2">
+              {project.tags.map((t) => (
+                <span key={t} className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-ink">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            {project.demoUrl && (
+              <a href={project.demoUrl} target="_blank" rel="noreferrer" className="btn-primary">
+                <ExternalLink size={16} /> Live Demo
+              </a>
+            )}
+            <a href={project.githubUrl} target="_blank" rel="noreferrer" className="btn-ghost">
+              <Github size={16} /> View Source
+            </a>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
 
 export const ProjectsSection = () => {
+  const [selected, setSelected] = useState(null);
+
   return (
-    <section
-      id="projects"
-      className="relative overflow-hidden border-y border-red-500/10 bg-[linear-gradient(180deg,rgba(0,0,0,0.03),rgba(127,29,29,0.09),rgba(0,0,0,0.03))] px-4 py-24 dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.35),rgba(127,29,29,0.18),rgba(0,0,0,0.45))]"
-    >
-      <div className="container relative z-10 mx-auto max-w-6xl">
-        <h2 className="mb-4 text-center text-3xl font-bold md:text-5xl">
-          Featured{" "}
-          <span className="bg-gradient-to-r from-red-500 via-red-400 to-white bg-clip-text text-transparent">
-            Projects
-          </span>
-        </h2>
+    <section id="projects" className="relative">
+      <div className="section-wrap">
+        <SectionHeading
+          eyebrow="Featured Work"
+          title="Selected"
+          accent="projects."
+          description="A selection of builds crafted with sharp interfaces, clean code and practical features."
+        />
 
-        <p className="mx-auto mb-12 max-w-2xl text-center text-sm leading-7 text-foreground/65 md:text-base">
-          Selected builds crafted with sharp interfaces, fast performance, and
-          clean code.
-        </p>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project, i) => (
+            <Reveal key={project.id} delay={(i % 3) * 0.08}>
+              <article className="card group flex h-full flex-col hover:-translate-y-2 hover:shadow-[0_30px_60px_-25px_rgba(229,37,42,0.45)]">
+                <button
+                  onClick={() => setSelected(project)}
+                  aria-label={`View details for ${project.title}`}
+                  className="relative aspect-[16/10] w-full overflow-hidden bg-page text-left"
+                >
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-[900ms] ease-out group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/10 to-transparent" />
+                  <span className="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 font-mono text-[10px] font-semibold text-white">
+                    0{i + 1}
+                  </span>
+                </button>
 
-        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, key) => (
-            <article
-              key={project.id}
-              className="group relative overflow-hidden rounded-lg border border-red-500/15 bg-black/[0.03] shadow-[0_20px_70px_rgba(0,0,0,0.12)] backdrop-blur-xl transition-all duration-500 animate-fade-in-up hover:-translate-y-2 hover:border-red-400/50 hover:shadow-[0_24px_80px_rgba(220,38,38,0.18)] dark:bg-black/55"
-              style={{ animationDelay: `${key * 0.15}s` }}
-            >
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-red-500/18 via-transparent to-black/30 opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-400/70 to-transparent" />
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.tags.slice(0, 4).map((t) => (
+                      <span key={t} className="rounded-md border border-line px-2 py-0.5 text-[11px] font-medium text-muted">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
 
-              <div className="relative h-48 overflow-hidden bg-black">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="h-full w-full object-cover opacity-90 saturate-[0.85] transition-all duration-700 group-hover:scale-110 group-hover:opacity-100 group-hover:saturate-100"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-              </div>
+                  <h3 className="mt-4 font-display text-xl font-bold transition-colors duration-300 group-hover:text-accent">
+                    {project.title}
+                  </h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{project.description}</p>
 
-              <div className="relative z-10 p-6">
-                <div className="mb-3 flex flex-wrap gap-2">
-                  {project.tags.map((tag, i) => (
-                    <span
-                      key={tag}
-                      className="animate-fade-slide-up rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-medium text-red-500 opacity-0 dark:text-red-300"
-                      style={{ animationDelay: `${0.3 + i * 0.1}s` }}
+                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${project.title} GitHub repository`}
+                        className="icon-btn h-9 w-9"
+                      >
+                        <Github size={16} />
+                      </a>
+                      {project.demoUrl && (
+                        <a
+                          href={project.demoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`${project.title} live demo`}
+                          className="icon-btn h-9 w-9"
+                        >
+                          <ExternalLink size={16} />
+                        </a>
+                      )}
+                    </div>
+
+                    <button
+                      onClick={() => setSelected(project)}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-accent"
                     >
-                      {tag}
-                    </span>
-                  ))}
+                      <Eye size={16} /> View Project
+                    </button>
+                  </div>
                 </div>
-
-                <h3 className="mb-2 text-xl font-bold text-foreground transition-colors group-hover:text-primary">
-                  {project.title}
-                </h3>
-
-                <p className="mb-5 min-h-10 text-sm leading-6 text-foreground/65">
-                  {project.description}
-                </p>
-
-                <div className="flex items-center gap-3">
-                  {project.demoUrl && (
-                    <a
-                      href={project.demoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`Open ${project.title} live demo`}
-                      className="rounded-full border border-red-500/20 bg-black/5 p-2 text-foreground/75 transition-all hover:border-red-400 hover:bg-red-500 hover:text-white dark:bg-white/5"
-                    >
-                      <ExternalLink size={18} />
-                    </a>
-                  )}
-
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${project.title} GitHub repository`}
-                    className="rounded-full border border-red-500/20 bg-black/5 p-2 text-foreground/75 transition-all hover:border-red-400 hover:bg-red-500 hover:text-white dark:bg-white/5"
-                  >
-                    <Github size={18} />
-                  </a>
-                </div>
-              </div>
-            </article>
+              </article>
+            </Reveal>
           ))}
         </div>
 
-        <div className="mt-12 text-center">
-          <a
-            className="cosmic-button mx-auto flex w-fit items-center gap-2 bg-gradient-to-r from-red-700 via-red-600 to-red-500 shadow-[0_16px_40px_rgba(220,38,38,0.22)]"
-            target="_blank"
-            rel="noreferrer"
-            href="https://github.com/nethmalgeesaraux"
-          >
-            Check My Github <ArrowRight size={16} />
+        <Reveal className="mt-16 flex justify-center">
+          <a href={socials.github.url} target="_blank" rel="noreferrer" className="btn-ghost group">
+            See all projects on GitHub
+            <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
-        </div>
+        </Reveal>
       </div>
+
+      <AnimatePresence>
+        {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
+      </AnimatePresence>
     </section>
   );
 };
+
+export default ProjectsSection;

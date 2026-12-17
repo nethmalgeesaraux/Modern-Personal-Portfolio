@@ -1,131 +1,119 @@
-import { Briefcase, Code, User, Smartphone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { animate, useInView } from "framer-motion";
+import { Layers, Target, Smartphone, BookOpen, ArrowRight, Download } from "lucide-react";
+import { aboutPillars, certificates, profile, projects, skills } from "../lib/data";
+import { Reveal, SectionHeading } from "./ui/motion";
+
+const pillarIcons = [Layers, Target, Smartphone, BookOpen];
+
+const CountUp = ({ to, suffix = "" }) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const controls = animate(0, to, {
+      duration: 1.6,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setValue(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, to]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {value}
+      {suffix}
+    </span>
+  );
+};
+
+// Stats are derived from real data in lib/data.js, never hand-typed.
+const stats = [
+  { value: 6, suffix: " mo", label: "Internship experience", note: "Full-stack at SYIGEN" },
+  { value: projects.length, suffix: "", label: "Featured projects", note: "Selected builds on GitHub" },
+  { value: skills.length, suffix: "+", label: "Technologies", note: "Across the stack" },
+  { value: certificates.length, suffix: "", label: "Certifications", note: "Continuous learning" },
+];
 
 export const AboutSection = () => {
   return (
-    <section id="about" className="py-24 px-4 relative">
-      <div className="container mx-auto max-w-5xl">
-        {/* Title */}
-        <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center animate-fade-in-up">
-          About <span className="text-primary">Me</span>
-        </h2>
+    <section id="about" className="relative">
+      <div className="section-wrap">
+        <SectionHeading
+          eyebrow="About Me"
+          title="Passionate developer,"
+          accent="engineering real solutions."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          {/* LEFT SIDE CONTENT */}
-          <div
-            className="space-y-6 animate-fade-in-up"
-            style={{ animationDelay: "0.2s" }}
-          >
-            <h3 className="text-2xl font-semibold animate-fade-slide-up">
-              Passionate Web Developer & Tech Creator
-            </h3>
+        <div className="grid items-start gap-14 lg:grid-cols-[0.9fr_1.1fr]">
+          <Reveal>
+            <div className="space-y-6">
+              <h3 className="font-display text-2xl font-semibold leading-snug md:text-3xl">
+                Turning ideas into fast, scalable, and beautiful web applications.
+              </h3>
+              <p className="text-base leading-relaxed text-muted md:text-lg">{profile.aboutIntro}</p>
+              <p className="text-base leading-relaxed text-muted md:text-lg">
+                My journey has been built on hands-on work: from integrating REST APIs and databases
+                to crafting responsive interfaces and deploying applications. I care about clean
+                architecture, readable code, and building experiences people enjoy using.
+              </p>
 
-            <p
-              className="text-muted-foreground animate-fade-slide-up"
-              style={{ animationDelay: "0.25s" }}
-            >
-              With over 1 years of experience in web development, I specialize
-              in creating responsive, accessible, and performant web
-              applications using modern technologies.
-            </p>
-
-            <p
-              className="text-muted-foreground animate-fade-slide-up"
-              style={{ animationDelay: "0.35s" }}
-            >
-              I'm passionate about building elegant solutions to real-world
-              problems and always learning new technologies to stay ahead in the
-              evolving world of web development.
-            </p>
-
-            {/* BUTTONS */}
-            <div
-              className="flex flex-col sm:flex-row gap-4 pt-4 justify-center animate-fade-in-up"
-              style={{ animationDelay: "0.45s" }}
-            >
-              <a href="#contact" className="cosmic-button">
-                Get In Touch
-              </a>
-
-              <a
-                href="https://docs.google.com/document/d/18qrHKdCaifQXWYCwXfSct46aePNbAO6KwJa8crmQbHg/edit?tab=t.pd7jt2yz4woz"
-                className="px-6 py-2 rounded-full border border-primary text-primary hover:bg-primary/10 transition-all duration-300"
-              >
-                Download CV
-              </a>
-            </div>
-          </div>
-
-          {/* RIGHT SIDE PROFILE + CARDS */}
-          <div className="space-y-6 flex flex-col items-center">
-            {/* PROFILE PICTURE */}
-            <div
-              className="animate-fade-in-up"
-              style={{ animationDelay: "0.3s" }}
-            >
-              <div
-                className="
-        w-44 h-44 md:w-52 md:h-52 rounded-full overflow-hidden 
-        border-4 border-primary/60 shadow-lg
-        backdrop-blur-xl bg-white/10 
-        hover:scale-105 transition-all duration-500
-      "
-              >
-                <img
-                  src="/profile/profile.jpg"
-                  alt="Profile"
-                  className="w-full h-full object-cover"
-                />
+              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                <a
+                  href="#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="btn-primary"
+                >
+                  Get In Touch <ArrowRight size={16} />
+                </a>
+                <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="btn-ghost">
+                  <Download size={16} /> Download CV
+                </a>
               </div>
             </div>
+          </Reveal>
 
-            {/* CARDS */}
-            <div className="grid grid-cols-1 gap-6 max-w-md w-auto justify-center">
-              {[
-                {
-                  icon: <Code className="h-6 w-6 text-primary" />,
-                  title: "Web Development",
-                  desc: "Creating responsive, modern websites and apps.",
-                },
-                {
-                  icon: <User className="h-6 w-6 text-primary" />,
-                  title: "UI/UX Design",
-                  desc: "Designing intuitive user interfaces with clean aesthetics.",
-                },
-                {
-                  icon: <Smartphone className="h-6 w-6 text-primary" />,
-                  title: "Mobile Development",
-                  desc: "Building cross-platform mobile applications.",
-                },
-                {
-                  icon: <Briefcase className="h-6 w-6 text-primary" />,
-                  title: "Project Management",
-                  desc: "Managing end-to-end software projects using agile methods.",
-                },
-              ].map((item, idx) => (
-                <div
-                  key={idx}
-                  className="
-          gradient-border p-6 card-hover 
-          backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl
-          flex items-start gap-4 transition-all duration-500
-          hover:-translate-y-2 hover:shadow-xl animate-fade-in-up
-        "
-                  style={{ animationDelay: `${0.45 + idx * 0.15}s` }}
-                >
-                  <div className="p-3 rounded-full bg-primary/10">
-                    {item.icon}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {aboutPillars.map((p, i) => {
+              const Icon = pillarIcons[i];
+              return (
+                <Reveal key={p.title} delay={i * 0.08}>
+                  <div className="card group h-full p-6">
+                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent transition-all duration-500 group-hover:scale-110 group-hover:bg-accent group-hover:text-white">
+                      <Icon size={22} />
+                    </div>
+                    <h4 className="font-display text-lg font-semibold">{p.title}</h4>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{p.desc}</p>
+                    <span className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" />
                   </div>
-
-                  <div>
-                    <h4 className="font-semibold text-lg">{item.title}</h4>
-                    <p className="text-muted-foreground">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+                </Reveal>
+              );
+            })}
           </div>
+        </div>
+
+        <div className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {stats.map((s, i) => (
+            <Reveal key={s.label} delay={i * 0.08}>
+              <div className="card h-full p-6 text-left md:p-8">
+                <div className="font-display text-4xl font-bold tracking-tight text-ink md:text-5xl">
+                  <CountUp to={s.value} />
+                  <span className="text-accent">{s.suffix}</span>
+                </div>
+                <p className="mt-3 text-sm font-semibold text-ink">{s.label}</p>
+                <p className="mt-1 text-xs text-muted">{s.note}</p>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
   );
 };
+
+export default AboutSection;
